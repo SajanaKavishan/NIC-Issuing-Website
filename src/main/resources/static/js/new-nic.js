@@ -81,19 +81,17 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // Form submission
-    form.addEventListener('submit', function(e) {
+    form.addEventListener('submit', async function(e) {
         e.preventDefault();
+        if (submitBtn.disabled) {
+            return;
+        }
 
         // Basic validation
         if (!this.checkValidity()) {
             this.reportValidity();
             return;
         }
-
-        const originalSubmitText = submitBtn.textContent;
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Submitting...';
-        let submissionFailed = false;
 
         // Determine selected gender
         let genderValue = '';
@@ -116,37 +114,35 @@ document.addEventListener('DOMContentLoaded', function() {
             formData.append('photo', photoInput.files[0]);
         }
 
-        // Call backend
-        fetch('/api/new-nic/submit', {
-            method: 'POST',
-            headers: getAuthHeaders(),
-            body: formData
-        })
-            .then(async response => {
-                const data = await response.json().catch(() => null);
-                if (!response.ok) {
-                    throw new Error((data && data.message) || 'Submission failed');
-                }
-                return data;
-            })
-            .then(data => {
-                applicationId = data.applicationId;
-                formSubmitted = true;
-                paymentBtn.disabled = false;
-                alert(data.message || 'New NIC application submitted successfully!');
-                document.querySelector('.payment-section').scrollIntoView({ behavior: 'smooth' });
-            })
-            .catch(err => {
-                submissionFailed = true;
-                console.error('New NIC submission error:', err);
-                alert('Failed to submit New NIC application. ' + (err.message || 'Please try again.'));
-            })
-            .finally(() => {
-                if (submissionFailed) {
-                    submitBtn.disabled = false;
-                    submitBtn.textContent = originalSubmitText;
-                }
+        const originalSubmitText = submitBtn.textContent;
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Submitting...';
+
+        let data;
+        try {
+            const response = await fetch('/api/new-nic/submit', {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: formData
             });
+            data = await response.json().catch(() => null);
+            if (!response.ok || !data?.applicationId) {
+                throw new Error(data?.message || 'Submission failed');
+            }
+        } catch (err) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = originalSubmitText;
+            console.error('New NIC submission error:', err);
+            alert('Failed to submit New NIC application. ' + (err.message || 'Please try again.'));
+            return;
+        }
+
+        applicationId = data.applicationId;
+        formSubmitted = true;
+        submitBtn.textContent = 'Submitted';
+        paymentBtn.disabled = false;
+        alert(data.message || 'New NIC application submitted successfully!');
+        document.querySelector('.payment-section').scrollIntoView({ behavior: 'smooth' });
     });
 
     // Payment button functionality

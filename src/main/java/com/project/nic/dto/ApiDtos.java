@@ -70,6 +70,16 @@ public final class ApiDtos {
         }
     }
 
+    public static class LoginRequest {
+        @NotBlank
+        @Email
+        @Size(max = 255)
+        public String email;
+        @NotBlank
+        @Size(max = 100)
+        public String password;
+    }
+
     public static class NewNicFormDto {
         public Long id;
         public String nameWithInitials;
@@ -443,5 +453,25 @@ public final class ApiDtos {
     public static class AssistanceUpdateRequest {
         @Size(min = 2, max = 1000)
         public String query;
+    }
+
+    public static class AiChatRequest {
+        @NotBlank
+        @Size(min = 2, max = 1000)
+        public String message;
+        @Size(max = 50)
+        public String page;
+    }
+
+    public static class AiChatResponse {
+        public String reply;
+        public String provider;
+        public boolean aiPowered;
+
+        public AiChatResponse(String reply, String provider, boolean aiPowered) {
+            this.reply = reply;
+            this.provider = provider;
+            this.aiPowered = aiPowered;
+        }
     }
 }

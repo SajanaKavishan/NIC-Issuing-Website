@@ -1,6 +1,7 @@
 package com.project.nic.controller;
 
 import com.project.nic.dto.ApiDtos.UserRequest;
+import com.project.nic.dto.ApiDtos.LoginRequest;
 import com.project.nic.model.User;
 import com.project.nic.service.AuthAccessService;
 import com.project.nic.service.AuthSessionService;
@@ -72,7 +73,7 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody UserRequest loginRequest) {
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest loginRequest) {
         Optional<User> userOpt = userService.authenticate(loginRequest.email, loginRequest.password);
         if (userOpt.isEmpty()) {
             return ResponseEntity.status(401).body(LoginResponse.failure("Invalid credentials"));

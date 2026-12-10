@@ -36,8 +36,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
             // Initialize navigation functionality
             initNavigation();
+            loadAiChatbot();
         });
 });
+
+function loadAiChatbot() {
+    if (document.querySelector('link[href="css/ai-chatbot.css"]') === null) {
+        const chatbotStyles = document.createElement('link');
+        chatbotStyles.rel = 'stylesheet';
+        chatbotStyles.href = 'css/ai-chatbot.css';
+        document.head.appendChild(chatbotStyles);
+    }
+
+    if (document.querySelector('script[src="js/ai-chatbot.js"]') === null) {
+        const chatbotScript = document.createElement('script');
+        chatbotScript.src = 'js/ai-chatbot.js';
+        chatbotScript.defer = true;
+        document.body.appendChild(chatbotScript);
+    }
+}
 
 // Initialize navigation functionality
 function initNavigation() {

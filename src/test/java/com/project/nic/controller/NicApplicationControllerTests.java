@@ -8,6 +8,7 @@ import com.project.nic.model.User;
 import com.project.nic.repository.LostNicRepository;
 import com.project.nic.repository.NewNicFormRepository;
 import com.project.nic.repository.RenewNicRepository;
+import com.project.nic.repository.UserRepository;
 import com.project.nic.service.AuthSessionService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +17,23 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import java.time.LocalDate;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -50,6 +61,12 @@ class NicApplicationControllerTests {
     @Autowired
     private AuthSessionService authSessionService;
 
+    @Autowired
+    private UserRepository userRepository;
+
+    @Autowired
+    private PlatformTransactionManager transactionManager;
+
     @BeforeEach
     void setUp() {
         lostNicRepository.deleteAll();
@@ -63,7 +80,8 @@ class NicApplicationControllerTests {
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.message").value("Login required"));
 
-        mockMvc.perform(newNicSubmitRequest(tokenFor(101L, "citizen@example.com", "CITIZEN")))
+        User citizen = createCitizen("new-nic@example.com");
+        mockMvc.perform(newNicSubmitRequest(authSessionService.createSession(citizen)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("SUCCESS"))
                 .andExpect(jsonPath("$.message").value("New NIC application submitted successfully."))
@@ -72,8 +90,8 @@ class NicApplicationControllerTests {
         assertThat(newNicFormRepository.findAll())
                 .singleElement()
                 .satisfies(saved -> {
-                    assertThat(saved.getUserId()).isEqualTo(101L);
-                    assertThat(saved.getUserEmail()).isEqualTo("citizen@example.com");
+                    assertThat(saved.getUserId()).isEqualTo(citizen.getId());
+                    assertThat(saved.getUserEmail()).isEqualTo(citizen.getEmail());
                     assertThat(saved.getNameWithInitials()).isEqualTo("A B Citizen");
                     assertThat(saved.getBirthdate()).isEqualTo(LocalDate.of(2000, 1, 2));
                     assertThat(saved.getStatus()).isEqualTo("PENDING");
@@ -84,18 +102,57 @@ class NicApplicationControllerTests {
 
     @Test
     void newNicSubmitRejectsDuplicateActiveApplicationForUser() throws Exception {
+        User citizen = createCitizen("new-nic-active@example.com");
         NewNicForm existing = newNicApplication();
-        existing.setUserId(101L);
-        existing.setUserEmail("citizen@example.com");
+        existing.setUserId(citizen.getId());
+        existing.setUserEmail(citizen.getEmail());
         existing.setStatus("PROCESSING");
         newNicFormRepository.save(existing);
 
-        mockMvc.perform(newNicSubmitRequest(tokenFor(101L, "citizen@example.com", "CITIZEN")))
+        mockMvc.perform(newNicSubmitRequest(authSessionService.createSession(citizen)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value("You already have an active NIC application being processed."));
 
         assertThat(newNicFormRepository.findAll()).hasSize(1);
+    }
+
+    @Test
+    void newNicSubmitRejectsConcurrentDuplicateForSameUser() throws Exception {
+        User citizen = createCitizen("new-nic-concurrent@example.com");
+        String token = authSessionService.createSession(citizen);
+        ExecutorService requests = Executors.newSingleThreadExecutor();
+        try {
+            // Hold the first submission's transaction open while the second request runs.
+            var firstTransaction = transactionManager.getTransaction(new DefaultTransactionDefinition());
+            Future<ResultActions> secondSubmission;
+            try {
+                mockMvc.perform(newNicSubmitRequest(token)).andExpect(status().isOk());
+
+                CountDownLatch secondRequestStarted = new CountDownLatch(1);
+                secondSubmission = requests.submit(() -> {
+                    secondRequestStarted.countDown();
+                    return mockMvc.perform(newNicSubmitRequest(token));
+                });
+                assertThat(secondRequestStarted.await(5, TimeUnit.SECONDS)).isTrue();
+                assertThatThrownBy(() -> secondSubmission.get(750, TimeUnit.MILLISECONDS))
+                        .isInstanceOf(TimeoutException.class);
+                transactionManager.commit(firstTransaction);
+            } finally {
+                if (!firstTransaction.isCompleted()) {
+                    transactionManager.rollback(firstTransaction);
+                }
+            }
+
+            secondSubmission.get(5, TimeUnit.SECONDS)
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.message").value("You already have an active NIC application being processed."));
+            assertThat(newNicFormRepository.findByUserId(citizen.getId()))
+                    .singleElement()
+                    .satisfies(saved -> assertThat(saved.getStatus()).isEqualTo("PENDING"));
+        } finally {
+            requests.shutdownNow();
+        }
     }
 
     @Test
@@ -350,6 +407,15 @@ class NicApplicationControllerTests {
         report.setUserEmail("lost@example.com");
         report.setStatus("PENDING");
         return report;
+    }
+
+    private User createCitizen(String email) {
+        User user = new User();
+        user.setFirstName("Test");
+        user.setLastName("Citizen");
+        user.setEmail(email);
+        user.setPassword("unused");
+        return userRepository.save(user);
     }
 
     private String tokenFor(Long userId, String email, String role) {
