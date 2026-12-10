@@ -42,3 +42,22 @@ To run the photo smoke tests from `ai-service`, run
 The smoke test uses a synthetic blank and a reframed [NASA portrait bundled by scikit-image](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut). It runs the bundled OpenCV cascades independently of the EasyOCR model weights.
 
 [EasyOCR setup](https://github.com/JaidedAI/EasyOCR) · [Sri Lanka DRP NIC guidance](https://drp.gov.lk/en/faq.php)
+
+## Application risk scoring
+
+Re-run the requirements install to add scikit-learn. Startup fits a seeded Isolation Forest on synthetic normal application signals. Explicit rules score repeated contacts, addresses and recent account submissions, and include document quality results when available. The model can add up to 15 points for unusual combinations. The score is a triage indicator for manual review. Age and application type are accepted as context and carry zero weight.
+
+```powershell
+$signals = @{
+    applicationType = "NEW"; age = 27; duplicateContactCount = 0
+    duplicateAddressCount = 0; recentSubmissionsByUser = 1
+    photoValid = $true; ocrConfidence = 0.92
+} | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri http://localhost:8000/fraud/score -ContentType application/json -Body $signals
+.\.venv\Scripts\python.exe -m pip install httpx
+.\.venv\Scripts\python.exe -m unittest -v test_fraud_risk
+```
+
+The staff overview counts matching contacts and addresses across all three application types. Duplicate counts exclude the current row. Recent account submissions cover the preceding 30 days and use recorded submission times. Older rows with unknown dates still count toward contact and address matches.
+
+Spring sends only signal values to the model. Photo and OCR results are matched to the same uploaded bytes and account on the same Spring instance within 30 minutes, then saved with the application. Missing results are neutral. The overview uses deterministic local rules if remote scoring is unavailable and displays the active scoring method. [Isolation Forest documentation](https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.IsolationForest.html)

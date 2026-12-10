@@ -1,6 +1,7 @@
 package com.project.nic.controller;
 
 import com.project.nic.dto.ApiResponse;
+import com.project.nic.service.AiApplicationEvidence;
 import com.project.nic.service.AiOcrService;
 import com.project.nic.service.AuthAccessService;
 import com.project.nic.util.FileUploadUtil;
@@ -24,10 +25,12 @@ import java.util.List;
 public class AiOcrController {
     private final AiOcrService ocrService;
     private final AuthAccessService authAccessService;
+    private final AiApplicationEvidence evidence;
 
-    public AiOcrController(AiOcrService ocrService, AuthAccessService authAccessService) {
+    public AiOcrController(AiOcrService ocrService, AuthAccessService authAccessService, AiApplicationEvidence evidence) {
         this.ocrService = ocrService;
         this.authAccessService = authAccessService;
+        this.evidence = evidence;
     }
 
     @PostMapping(value = "/extract", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
@@ -36,13 +39,15 @@ public class AiOcrController {
             @RequestHeader(value = "X-Auth-Token", required = false) String token,
             HttpServletRequest request
     ) {
-        if (authAccessService.currentUser(token).isEmpty()) {
+        var citizen = authAccessService.currentUser(token);
+        if (citizen.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Login required");
         }
         FileUploadUtil.validateDocument(file);
 
         var result = ocrService.extract(file);
         if (result.isPresent()) {
+            evidence.rememberOcr(citizen.get().userId(), file, result.get().confidence());
             return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(result.get());
         }
         var unavailable = new ApiResponse<>(false, "Document scanning is unavailable. You can still fill in the form manually.",

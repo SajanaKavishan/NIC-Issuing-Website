@@ -1,6 +1,6 @@
 import math
 import re
-from contextlib import closing
+from contextlib import asynccontextmanager, closing
 from datetime import date
 from functools import lru_cache
 from io import BytesIO
@@ -11,6 +11,7 @@ import pypdfium2 as pdfium
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel
+from fraud_risk import RiskSignals, RiskResult, risk_model, score_application
 from photo_validation import PhotoValidation, validate_photo_image
 
 MAX_BYTES = 5 * 1024 * 1024
@@ -45,7 +46,15 @@ MONTH_NAMES = "january february march april may june july august september octob
 WRITTEN_DATE = re.compile(
     r"\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+([a-z]{3,9})[,\s-]+(\d{4})\b", re.IGNORECASE
 )
-app = FastAPI(title="NIC Document OCR and Photo Validation")
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    risk_model()
+    yield
+
+
+app = FastAPI(title="NIC Application AI Services", lifespan=lifespan)
 
 
 class Extraction(BaseModel):
@@ -60,6 +69,11 @@ class Extraction(BaseModel):
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.post("/fraud/score", response_model=RiskResult)
+def fraud_score(signals: RiskSignals):
+    return score_application(signals)
 
 
 @lru_cache(maxsize=1)

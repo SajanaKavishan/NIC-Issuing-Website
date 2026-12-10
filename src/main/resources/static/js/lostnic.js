@@ -12,6 +12,13 @@ document.addEventListener("DOMContentLoaded", () => {
         })
         .then(data => {
             // Populate the table with data
+            tableBody.replaceChildren();
+            if (!data.length) {
+                const cell = tableBody.insertRow().insertCell();
+                cell.colSpan = 9;
+                cell.textContent = 'No lost NIC requests found';
+                return;
+            }
             data.forEach(request => {
                 const row = document.createElement("tr");
                 // Store id on row for reliable lookup later
@@ -20,23 +27,21 @@ document.addEventListener("DOMContentLoaded", () => {
                 const statusText = normalizeStatus(request.status);
                 const statusClass = getStatusClass(statusText);
 
-                // Build secure view URLs that use the new controller endpoint
-                const bcViewUrl = `/api/lost-nic/${request.id}/file?type=birthCertificate`;
-                const prViewUrl = `/api/lost-nic/${request.id}/file?type=policeReport`;
-
                 // Use small presence icons for the file columns and icon-only action buttons
                 const bcIndicator = request.birthCertificatePath ? '<i class="fas fa-paperclip" title="Has Birth Certificate"></i>' : '';
                 const prIndicator = request.policeReportPath ? '<i class="fas fa-paperclip" title="Has Police Report"></i>' : '';
 
                 row.innerHTML = `
-                    <td>${request.id}</td>
+                    <td>${Number(request.id)}</td>
                     <td>${escapeHtml(request.nicNumber || '')}</td>
                     <td>${escapeHtml(request.lostDate || '')}</td>
                     <td>${escapeHtml(request.contactNumber || '')}</td>
                     <td class="file-cell">${bcIndicator}</td>
                     <td class="file-cell">${prIndicator}</td>
                     <td class="status-cell ${statusClass}">${formatStatusLabel(statusText)}</td>
+                    <td data-nic-risk="LOST:${Number(request.id)}"></td>
                     <td>
+                        <button class="btn-action btn-view" title="View request" aria-label="View request"><i class="fas fa-eye"></i></button>
                         <button class="btn-action btn-update" title="Edit" aria-label="Edit"><i class="fas fa-edit"></i></button>
                         <button class="btn-action btn-delete" title="Delete" aria-label="Delete"><i class="fas fa-trash"></i></button>
                         <button class="btn-action btn-approve" title="Approve" aria-label="Approve"><i class="fas fa-check"></i></button>
@@ -48,6 +53,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 tableBody.prepend(row);
             });
+
+            window.nicRiskInsights.renderCells(tableBody);
 
             // Add event listeners for Update, Delete, Approve and Reject buttons
             tableBody.addEventListener("click", (event) => {
@@ -76,6 +83,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!row) return;
                 const id = row.dataset.id;
 
+                if (btn.classList.contains('btn-view')) {
+                    const selected = document.getElementById('selectedRequest');
+                    const details = selected.querySelectorAll('.detail-value');
+                    details[0].textContent = data.find(request => String(request.id) === id)?.fullName || '—';
+                    details[1].textContent = row.children[1].textContent;
+                    details[2].textContent = row.children[2].textContent;
+                    details[3].textContent = row.children[3].textContent;
+                    selected.style.display = 'block';
+                    selected.classList.add('visible');
+                    if (window.innerWidth < 1024) selected.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    showNotification(`Request #${id} opened.`);
+                    return;
+                }
+
                 // View Birth Certificate
                 if (btn.classList.contains('btn-view-bc')) {
                     openPreview(`/api/lost-nic/${id}/file?type=birthCertificate`);
@@ -90,8 +111,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 // Update handler
                 if (btn.classList.contains("btn-update")) {
-                    // Prompt user for new NIC number and contact number
                     const newNicNumber = prompt("Enter new NIC Number:", row.children[1].textContent);
+                    if (!newNicNumber) return;
+                    const lostDate = prompt("Lost Date (YYYY-MM-DD):", row.children[2].textContent);
+                    if (!lostDate) return;
                     const newContactNumber = prompt("Enter new Contact Number:", row.children[3].textContent);
 
                     if (newNicNumber && newContactNumber) {
@@ -101,6 +124,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             headers: authHeaders({ "Content-Type": "application/json" }),
                             body: JSON.stringify({
                                 nicNumber: newNicNumber,
+                                lostDate,
                                 contactNumber: newContactNumber,
                             }),
                         })
@@ -113,12 +137,14 @@ document.addEventListener("DOMContentLoaded", () => {
                             .then(updatedRequest => {
                                 // Update the table row with new data
                                 row.children[1].textContent = updatedRequest.nicNumber || '';
+                                row.children[2].textContent = updatedRequest.lostDate || '';
                                 row.children[3].textContent = updatedRequest.contactNumber || '';
                                 // If server returns status, update it too
                                 if (updatedRequest.status) {
                                     setRowStatus(row, updatedRequest.status);
                                 }
                                 alert("Request updated successfully!");
+                                window.nicRiskInsights.refresh();
                             })
                             .catch(error => {
                                 console.error("Error updating the request:", error);
@@ -141,6 +167,7 @@ document.addEventListener("DOMContentLoaded", () => {
                             }
                             // Remove row from table
                             row.remove();
+                            window.nicRiskInsights.refresh();
                         })
                         .catch(error => {
                             alert(error.message);

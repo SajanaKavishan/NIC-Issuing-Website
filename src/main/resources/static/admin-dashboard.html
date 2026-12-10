@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Space+Grotesk&display=swap" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
     <link rel="stylesheet" href="css/admin-dashboard.css" />
+    <link rel="stylesheet" href="css/ai-risk-insights.css" />
     <link rel="stylesheet" href="css/nav.css" />
     <script src="js/auth-headers.js"></script>
     <script src="js/staff-auth.js" data-required-roles="ADMIN"></script>
@@ -45,6 +46,8 @@
                     </button>
                 </div>
             </div>
+
+            <div data-nic-insights></div>
 
             <div class="review-toolbar glass">
                 <div class="review-tabs" role="tablist" aria-label="Application type">
@@ -109,11 +112,12 @@
                             <th>Contact</th>
                             <th>Submitted By</th>
                             <th>Status</th>
+                            <th>AI Risk</th>
                             <th style="text-align:right;">Actions</th>
                         </tr>
                         </thead>
                         <tbody>
-                        <tr><td colspan="6">Loading applications...</td></tr>
+                        <tr><td colspan="7">Loading applications...</td></tr>
                         </tbody>
                     </table>
                 </div>
@@ -222,6 +226,7 @@
     </section>
 </div>
 
+<script src="js/ai-risk-insights.js"></script>
 <script src="js/admin-dashboard.js"></script>
 <script src="js/nav.js"></script>
 </body>

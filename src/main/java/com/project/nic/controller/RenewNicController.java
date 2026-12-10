@@ -4,6 +4,7 @@ import com.project.nic.dto.ApiDtos.ApplicationSubmissionResponse;
 import com.project.nic.dto.ApiDtos.RenewNicDto;
 import com.project.nic.dto.ApiDtos.StatusUpdateRequest;
 import com.project.nic.model.RenewNic;
+import com.project.nic.service.AiApplicationEvidence;
 import com.project.nic.service.AuthAccessService;
 import com.project.nic.service.AuthSessionService;
 import com.project.nic.service.RenewNicService;
@@ -29,15 +30,18 @@ import org.springframework.http.ResponseEntity;
 public class RenewNicController {
     private final RenewNicService service;
     private final AuthAccessService authAccessService;
+    private final AiApplicationEvidence evidence;
     private final String uploadDir;
 
     public RenewNicController(
             RenewNicService service,
             AuthAccessService authAccessService,
+            AiApplicationEvidence evidence,
             @Value("${app.upload.dir}") String uploadDir
     ) {
         this.service = service;
         this.authAccessService = authAccessService;
+        this.evidence = evidence;
         this.uploadDir = uploadDir;
     }
 
@@ -84,6 +88,7 @@ public class RenewNicController {
         renewNic.setPhotoPath(photoPath);
         renewNic.setUserId(sessionUser.get().userId());
         renewNic.setUserEmail(sessionUser.get().email());
+        evidence.attach(renewNic, sessionUser.get().userId(), birthCertificate, photo);
 
         RenewNic saved = service.save(renewNic);
         return ResponseEntity.ok(new ApplicationSubmissionResponse("NIC renewal request submitted successfully.", saved.getId()));

@@ -113,7 +113,10 @@ function initApplicationReview() {
         });
     });
 
-    if (refreshBtn) refreshBtn.addEventListener('click', loadReviewApplications);
+    if (refreshBtn) refreshBtn.addEventListener('click', () => {
+        loadReviewApplications();
+        window.nicRiskInsights.refresh();
+    });
     if (statusFilter) statusFilter.addEventListener('change', renderReviewApplications);
     if (searchInput) searchInput.addEventListener('input', renderReviewApplications);
 
@@ -144,7 +147,7 @@ function reviewAuthHeaders(extraHeaders = {}) {
 async function loadReviewApplications() {
     const tbody = document.querySelector('#applicationsTable tbody');
     if (!tbody) return;
-    tbody.innerHTML = '<tr><td colspan="6">Loading applications...</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="7">Loading applications...</td></tr>';
 
     try {
         const endpoint = reviewEndpoints[reviewState.type] || reviewEndpoints.new;
@@ -155,7 +158,7 @@ async function loadReviewApplications() {
         renderReviewApplications();
     } catch (error) {
         console.error('Load application review error', error);
-        tbody.innerHTML = `<tr><td colspan="6">${escapeHtml(error.message || 'Failed to load applications')}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7">${escapeHtml(error.message || 'Failed to load applications')}</td></tr>`;
         updateReviewSummary([]);
     }
 }
@@ -176,7 +179,7 @@ function renderReviewApplications() {
     updateReviewSummary(reviewState.applications);
 
     if (!filtered.length) {
-        tbody.innerHTML = '<tr><td colspan="6">No applications found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7">No applications found.</td></tr>';
         return;
     }
 
@@ -194,6 +197,7 @@ function renderReviewApplications() {
             <td>${escapeHtml(contact)}</td>
             <td>${escapeHtml(email)}</td>
             <td><span class="status-pill ${statusText.toLowerCase()}">${escapeHtml(statusText)}</span></td>
+            <td data-nic-risk="${reviewState.type.toUpperCase()}:${Number(app.id)}"></td>
             <td class="review-actions-cell">
                 <button class="btn-ghost" type="button" onclick="openReviewModal(${Number(app.id)})">
                     <i class="fas fa-eye"></i> View
@@ -213,6 +217,7 @@ function renderReviewApplications() {
             </td>
         </tr>`;
     }).join('');
+    window.nicRiskInsights.renderCells(tbody);
 }
 
 function updateReviewSummary(applications) {

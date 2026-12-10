@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "newnic")
-public class NewNicForm {
+public class NewNicForm extends ApplicationRiskEvidence {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

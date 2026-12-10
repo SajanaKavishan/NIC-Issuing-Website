@@ -6,7 +6,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "renewnic")
-public class RenewNic {
+public class RenewNic extends ApplicationRiskEvidence {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;

@@ -5,6 +5,7 @@ import com.project.nic.dto.ApiDtos.LostNicDto;
 import com.project.nic.dto.ApiDtos.LostNicUpdateRequest;
 import com.project.nic.dto.ApiDtos.StatusUpdateRequest;
 import com.project.nic.model.LostNic;
+import com.project.nic.service.AiApplicationEvidence;
 import com.project.nic.service.AuthAccessService;
 import com.project.nic.service.AuthSessionService;
 import com.project.nic.service.LostNicService;
@@ -44,15 +45,18 @@ public class LostNicController {
 
     private final LostNicService service;
     private final AuthAccessService authAccessService;
+    private final AiApplicationEvidence evidence;
     private final String uploadDir;
 
     public LostNicController(
             LostNicService service,
             AuthAccessService authAccessService,
+            AiApplicationEvidence evidence,
             @Value("${app.upload.dir}") String uploadDir
     ) {
         this.service = service;
         this.authAccessService = authAccessService;
+        this.evidence = evidence;
         this.uploadDir = uploadDir;
     }
 
@@ -93,6 +97,7 @@ public class LostNicController {
         lostNic.setPoliceReportPath(policeReportPath);
         lostNic.setUserId(sessionUser.get().userId());
         lostNic.setUserEmail(sessionUser.get().email());
+        evidence.attach(lostNic, sessionUser.get().userId(), birthCertificate, null);
 
         LostNic saved = service.save(lostNic);
         return ResponseEntity.ok(new ApplicationSubmissionResponse("Lost NIC report submitted successfully.", saved.getId()));

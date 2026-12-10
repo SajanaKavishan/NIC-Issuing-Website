@@ -51,7 +51,7 @@ class AiPhotoValidationIntegrationTests {
         var builder = RestClient.builder().baseUrl(BASE_URL);
         python = MockRestServiceServer.bindTo(builder).build();
         var controller = new AiPhotoValidationController(
-                new AiPhotoValidationService(builder.build()), new AuthAccessService(sessions));
+                new AiPhotoValidationService(builder.build()), new AuthAccessService(sessions), new AiApplicationEvidence());
         mvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiResponseBodyAdvice(mapper), new GlobalExceptionHandler())
                 .build();

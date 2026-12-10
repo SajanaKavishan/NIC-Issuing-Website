@@ -1,5 +1,6 @@
 package com.project.nic.controller;
 
+import com.project.nic.service.AiApplicationEvidence;
 import com.project.nic.service.AiPhotoValidationService;
 import com.project.nic.service.AuthAccessService;
 import com.project.nic.util.FileUploadUtil;
@@ -21,22 +22,27 @@ import java.util.List;
 public class AiPhotoValidationController {
     private final AiPhotoValidationService validationService;
     private final AuthAccessService authAccessService;
+    private final AiApplicationEvidence evidence;
 
-    public AiPhotoValidationController(AiPhotoValidationService validationService, AuthAccessService authAccessService) {
+    public AiPhotoValidationController(AiPhotoValidationService validationService, AuthAccessService authAccessService,
+                                       AiApplicationEvidence evidence) {
         this.validationService = validationService;
         this.authAccessService = authAccessService;
+        this.evidence = evidence;
     }
 
     @PostMapping(value = "/validate", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<?> validate(@RequestParam("file") MultipartFile photo,
                                       @RequestHeader(value = "X-Auth-Token", required = false) String token) {
-        if (authAccessService.currentUser(token).isEmpty()) {
+        var citizen = authAccessService.currentUser(token);
+        if (citizen.isEmpty()) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Login required");
         }
         FileUploadUtil.validateImage(photo);
         var validation = validationService.validate(photo);
         var response = ResponseEntity.ok().cacheControl(CacheControl.noStore());
         if (validation.isPresent()) {
+            evidence.rememberPhoto(citizen.get().userId(), photo, validation.get().valid());
             return response.body(validation.get());
         }
         return response.body(new PhotoUnavailable("unavailable", true, List.of()));

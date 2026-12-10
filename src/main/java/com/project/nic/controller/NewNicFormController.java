@@ -4,6 +4,7 @@ import com.project.nic.dto.ApiDtos.ApplicationSubmissionResponse;
 import com.project.nic.dto.ApiDtos.NewNicFormDto;
 import com.project.nic.dto.ApiDtos.StatusUpdateRequest;
 import com.project.nic.model.NewNicForm;
+import com.project.nic.service.AiApplicationEvidence;
 import com.project.nic.service.AuthAccessService;
 import com.project.nic.service.AuthSessionService;
 import com.project.nic.service.NewNicFormService;
@@ -32,15 +33,18 @@ public class NewNicFormController {
 
     private final NewNicFormService service;
     private final AuthAccessService authAccessService;
+    private final AiApplicationEvidence evidence;
     private final String uploadDir;
 
     public NewNicFormController(
             NewNicFormService service,
             AuthAccessService authAccessService,
+            AiApplicationEvidence evidence,
             @Value("${app.upload.dir}") String uploadDir
     ) {
         this.service = service;
         this.authAccessService = authAccessService;
+        this.evidence = evidence;
         this.uploadDir = uploadDir;
     }
 
@@ -93,6 +97,7 @@ public class NewNicFormController {
         form.setPhotoPath(photoPath);
         form.setUserId(userId);
         form.setUserEmail(sessionUser.get().email());
+        evidence.attach(form, userId, birthCertificate, photo);
 
         NewNicForm saved;
         try {

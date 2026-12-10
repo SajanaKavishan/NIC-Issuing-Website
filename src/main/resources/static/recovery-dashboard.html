@@ -7,6 +7,7 @@
     <!-- Importing the modern fonts (Orbitron for headings, Space Grotesk for body) -->
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&family=Space+Grotesk:wght@300;400;500;700&display=swap">
     <link rel="stylesheet" href="css/recovery-dashboard.css">
+    <link rel="stylesheet" href="css/ai-risk-insights.css">
     <link rel="stylesheet" href="css/nav.css">
     <!-- Icon library for a modern touch -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
@@ -23,21 +24,7 @@
     <!-- Main Content Area -->
     <main class="main-content slide-in-up">
         <h2 class="display-sm scale-in">ID Verification & Recovery Console</h2>
-        <div class="statbar scale-in glass">
-            <div class="stat">
-                <div class="value">12</div>
-                <div class="label">Pending</div>
-            </div>
-            <div class="stat">
-                <div class="value">4</div>
-                <div class="label">Escalated</div>
-            </div>
-            <div class="stat">
-                <div class="value">89%</div>
-                <div class="label">Auto-Verified</div>
-            </div>
-        </div>
-
+        <div data-nic-insights></div>
         <h3 class="fade-in">Lost NIC Requests</h3>
         <div class="table-wrapper glass fade-in">
             <table class="request-table" id="lostnic-table">
@@ -50,6 +37,7 @@
                     <th>Birth Certificate</th>
                     <th>Police Report</th>
                     <th>Status</th>
+                    <th>AI Risk</th>
                     <th>Actions</th>
                 </tr>
                 </thead>
@@ -63,10 +51,10 @@
         <div class="selected-request glass scale-in" id="selectedRequest" style="display: none;">
             <h3 class="display-sm"><i class="fas fa-id-card-clip"></i> Selected Request Details</h3>
             <div class="details-grid">
-                <p><i class="fas fa-user"></i> Citizen Name: <span class="detail-value">J.R. De Silva</span></p>
-                <p><i class="fas fa-passport"></i> NIC Number: <span class="detail-value">912345678V</span></p>
-                <p><i class="fas fa-file-check"></i> Documents: <span class="detail-value status-verified">✔️ Verified</span></p>
-                <p><i class="fas fa-fingerprint"></i> Biometrics: <span class="detail-value status-pending">⚠️ Pending Check</span></p>
+                <p><i class="fas fa-user"></i> Citizen Name: <span class="detail-value"></span></p>
+                <p><i class="fas fa-passport"></i> NIC Number: <span class="detail-value"></span></p>
+                <p><i class="fas fa-calendar"></i> Lost Date: <span class="detail-value"></span></p>
+                <p><i class="fas fa-phone"></i> Contact Number: <span class="detail-value"></span></p>
             </div>
             <div class="action-row">
                 <button class="btn-action btn-approve" title="Approve" aria-label="Approve"><i class="fas fa-check-circle"></i><span class="btn-label">Approve</span></button>
@@ -101,6 +89,7 @@
     &copy; 2025 NIC Admin Console | Last Updated: September 28, 2025
 </footer>
 
+<script src="js/ai-risk-insights.js"></script>
 <script src="js/recovery-dashboard.js"></script>
 <script src="js/nav.js"></script>
 <script src="/js/lostnic.js"></script>

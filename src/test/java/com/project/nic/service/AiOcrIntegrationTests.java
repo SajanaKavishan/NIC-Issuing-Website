@@ -47,7 +47,7 @@ class AiOcrIntegrationTests {
 
         var builder = RestClient.builder().baseUrl(PYTHON_BASE_URL);
         python = MockRestServiceServer.bindTo(builder).build();
-        var controller = new AiOcrController(new AiOcrService(builder.build()), new AuthAccessService(sessions));
+        var controller = new AiOcrController(new AiOcrService(builder.build()), new AuthAccessService(sessions), new AiApplicationEvidence());
         mvc = MockMvcBuilders.standaloneSetup(controller)
                 .setControllerAdvice(new ApiResponseBodyAdvice(mapper), new GlobalExceptionHandler())
                 .build();

@@ -10,6 +10,7 @@
 
     <!-- Page styles -->
     <link rel="stylesheet" href="/css/PRO_dashboard.css">
+    <link rel="stylesheet" href="/css/ai-risk-insights.css">
     <link rel="stylesheet" href="/css/nav.css">
     <!-- nav.css removed to prevent nav override on this page -->
     <script src="/js/auth-headers.js"></script>
@@ -44,6 +45,8 @@
         <div class="card glass"><h3 id="resolvedComplaints">0</h3><p>Resolved</p></div>
         <div class="card glass"><h3 id="reviewedFeedback">0</h3><p>Reviewed Feedback</p></div>
     </div>
+
+    <div data-nic-insights="table"></div>
 
     <!-- Complaint/Feedback Table -->
     <div class="panel slide-in-right">
@@ -161,6 +164,7 @@
     </div>
 </div>
 
+<script src="/js/ai-risk-insights.js"></script>
 <script src="/js/PRO_dashboard.js"></script>
 <script src="/js/nav.js"></script>
 

@@ -1,0 +1,130 @@
+.ai-risk-insights {
+    margin: 1rem 0;
+    padding: 1rem;
+    border: 1px solid #375865;
+    border-radius: .8rem;
+    color: #e8f4f6;
+    background: #11232d;
+}
+
+.ai-risk-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .6rem;
+}
+
+.ai-risk-heading h2 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+.ai-risk-heading button {
+    border: 1px solid #598693;
+    border-radius: .4rem;
+    color: inherit;
+    background: #193a48;
+    padding: .45rem .7rem;
+    font: inherit;
+    cursor: pointer;
+}
+
+.ai-risk-heading button:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+.ai-risk-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+    gap: .55rem;
+    margin: .8rem 0;
+}
+
+.ai-risk-kpis > div {
+    border: 1px solid #354f5a;
+    border-radius: .5rem;
+    padding: .55rem .7rem;
+}
+
+.ai-risk-kpis dt,
+.ai-risk-note {
+    color: #c0d8e0;
+    font-size: .86rem;
+}
+
+.ai-risk-kpis dd {
+    margin: .2rem 0 0;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.ai-risk-note {
+    margin: .3rem 0;
+}
+
+.ai-risk-note:empty {
+    display: none;
+}
+
+.ai-risk-badge {
+    display: inline-block;
+    white-space: nowrap;
+    padding: .2rem .5rem;
+    border-radius: 1rem;
+    font-size: .8rem;
+    font-weight: 700;
+}
+
+.ai-risk-badge[data-level="HIGH"] {
+    color: #ffdbde;
+    background: #622e39;
+}
+
+.ai-risk-badge[data-level="MEDIUM"] {
+    color: #ffe1aa;
+    background: #5b4224;
+}
+
+.ai-risk-badge[data-level="LOW"] {
+    color: #c9f5d9;
+    background: #204a3e;
+}
+
+.ai-risk-reasons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    min-width: 10rem;
+    margin: .35rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ai-risk-reasons > li {
+    padding: .15rem .35rem;
+    border: 1px solid #48636c;
+    border-radius: .3rem;
+    font-size: .75rem;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+.ai-risk-table-wrap {
+    overflow: auto;
+    margin-top: .65rem;
+}
+
+.ai-risk-table {
+    width: 100%;
+    text-align: left;
+    border-collapse: collapse;
+}
+
+.ai-risk-table th,
+.ai-risk-table td {
+    padding: .55rem;
+    border-bottom: 1px solid #375865;
+    vertical-align: top;
+}
