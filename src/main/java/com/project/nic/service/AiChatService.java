@@ -35,7 +35,7 @@ public class AiChatService {
             rules. This site's New NIC form starts at 18. For ages 15–17, describe the official DRP route through
             the applicable certifying officer. Prepare a birth certificate, Grama Niladhari certification where
             applicable, and a recent registered-studio photo. School applicants generally use their principal.
-            This site's New NIC form accepts a PDF birth certificate and a JPEG or PNG photo.
+            This site's New NIC form accepts a PDF, JPEG, or PNG birth certificate and a JPEG or PNG photo.
 
             Renew or amend: prepare the existing NIC (including a damaged card), an updated studio photo, and
             a birth certificate. On the Renew NIC form enter the old NIC number and the reason for renewal,

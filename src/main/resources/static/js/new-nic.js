@@ -46,13 +46,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // File validation for birth certificate (PDF only)
+    // File validation for birth certificate
     birthCertificateInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
             const fileType = file.type;
-            if (fileType !== 'application/pdf') {
-                this.setCustomValidity('Please upload a PDF file only');
+            if (!['application/pdf', 'image/jpeg', 'image/png'].includes(fileType)) {
+                this.setCustomValidity('Please upload a PDF, JPG, or PNG file');
                 this.value = '';
             } else if (file.size > 5 * 1024 * 1024) { // 5MB limit
                 this.setCustomValidity('File size must be less than 5MB');
@@ -78,6 +78,12 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.setCustomValidity('');
             }
         }
+    });
+
+    window.initNicOcr(form, birthCertificateInput, {
+        fullName: nameWithInitialsInput,
+        dateOfBirth: birthdateInput,
+        address: addressInput
     });
 
     // Form submission
@@ -157,7 +163,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Help button functionality
     helpBtn.addEventListener('click', function() {
         // Show help information
-        alert('Need help with your application?\n\n1. Ensure all fields are filled accurately\n2. Upload PDF format for birth certificate (max 5MB)\n3. Upload JPEG/PNG for photo (max 2MB)\n4. You must be 18 years or older to apply\n\nFor further assistance, please contact our support team.');
+        alert('Need help with your application?\n\n1. Ensure all fields are filled accurately\n2. Upload a PDF, JPG, or PNG birth certificate (max 5MB)\n3. Upload JPEG/PNG for photo (max 2MB)\n4. You must be 18 years or older to apply\n\nFor further assistance, please contact our support team.');
     });
 
     // Scroll animation implementation

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/renew-nic.css">
     <link rel="stylesheet" href="css/nav.css">
     <link rel="stylesheet" href="css/ai-chatbot.css">
+    <link rel="stylesheet" href="css/ocr-autofill.css">
 </head>
 <body>
 <section class="form-section">
@@ -74,6 +75,16 @@
                     <label for="oldNicNumber">Old NIC Number</label>
                     <input type="text" id="oldNicNumber" name="oldNicNumber" required placeholder="e.g., 901234567V">
                 </div>
+                <div class="form-group full-width">
+                    <label for="oldNicDocument">Old NIC scan (optional)</label>
+                    <input type="file" id="oldNicDocument" accept=".pdf,.jpg,.jpeg,.png">
+                    <div class="file-info">PDF, JPG, or PNG up to 5 MB</div>
+                    <button type="button" id="ocrScanButton" class="ocr-action" aria-describedby="ocrStatus" disabled>
+                        <span class="ocr-spinner" aria-hidden="true"></span>
+                        Auto-Fill Details with AI OCR
+                    </button>
+                    <div id="ocrStatus" class="ocr-status" role="status"></div>
+                </div>
 
                 <div class="form-group">
                     <label for="birthdate">Birthdate</label>
@@ -136,6 +147,7 @@
     </div>
 </section>
 
+<script src="js/ocr-autofill.js"></script>
 <script src="js/renew-nic.js"></script>
 <script src="js/auth-headers.js"></script>
 <script src="js/ai-chatbot.js" defer></script>

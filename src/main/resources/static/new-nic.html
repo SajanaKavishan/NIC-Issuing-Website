@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/new-nic.css">
     <link rel="stylesheet" href="css/nav.css">
     <link rel="stylesheet" href="css/ai-chatbot.css">
+    <link rel="stylesheet" href="css/ocr-autofill.css">
 </head>
 <body>
 <section class="form-section">
@@ -96,9 +97,14 @@
                 </div>
 
                 <div class="form-group full-width">
-                    <label for="birthCertificate">Birth Certificate (PDF only)</label>
-                    <input type="file" id="birthCertificate" name="birthCertificate" accept=".pdf" required>
+                    <label for="birthCertificate">Birth Certificate (PDF, JPG, or PNG)</label>
+                    <input type="file" id="birthCertificate" name="birthCertificate" accept=".pdf,.jpg,.jpeg,.png" required>
                     <div class="file-info">Maximum file size: 5MB</div>
+                    <button type="button" id="ocrScanButton" class="ocr-action" aria-describedby="ocrStatus" disabled>
+                        <span class="ocr-spinner" aria-hidden="true"></span>
+                        Auto-Fill Details with AI OCR
+                    </button>
+                    <div id="ocrStatus" class="ocr-status" role="status"></div>
                 </div>
 
                 <div class="form-group full-width">
@@ -124,6 +130,7 @@
     </div>
 </section>
 
+<script src="js/ocr-autofill.js"></script>
 <script src="js/new-nic.js"></script>
 <script src="js/auth-headers.js"></script>
 <script src="js/ai-chatbot.js" defer></script>

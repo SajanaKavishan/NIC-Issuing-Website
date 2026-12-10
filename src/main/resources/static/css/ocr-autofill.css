@@ -1,0 +1,69 @@
+.ocr-action {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin-top: .5rem;
+    padding: .6rem .85rem;
+    border: 1px solid #428b93;
+    border-radius: .5rem;
+    background: #102a36;
+    color: #e3fbff;
+    font: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.ocr-action:disabled {
+    opacity: .65;
+    cursor: default;
+}
+
+.ocr-action[aria-busy="true"] {
+    cursor: progress;
+}
+
+.ocr-action:focus-visible {
+    outline: 2px solid #7afcff;
+    outline-offset: 2px;
+}
+
+.ocr-spinner {
+    display: none;
+    flex: none;
+    width: .9em;
+    height: .9em;
+    border: 2px solid #4b747c;
+    border-top-color: #e3fbff;
+    border-radius: 50%;
+    animation: ocr-spin .75s linear infinite;
+}
+
+.ocr-action[aria-busy="true"] .ocr-spinner {
+    display: block;
+}
+
+.ocr-status {
+    color: #d2eef5;
+    font-size: .9rem;
+    line-height: 1.4;
+}
+
+.ocr-status:not(:empty) {
+    margin-top: .35rem;
+}
+
+.form-group .ocr-filled {
+    box-shadow: 0 0 0 1px #69b7bc;
+    background-color: rgba(90, 190, 190, .1);
+}
+
+@keyframes ocr-spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ocr-spinner {
+        animation: none;
+    }
+}

@@ -90,6 +90,13 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
+    window.initNicOcr(form, document.getElementById('oldNicDocument'), {
+        fullName: nameInput,
+        dateOfBirth: birthdateInput,
+        address: addressInput,
+        oldNicNumber: oldNicNumberInput
+    });
+
     // Form submission
     form.addEventListener('submit', async function(e) {
         e.preventDefault();
