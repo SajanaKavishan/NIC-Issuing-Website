@@ -11,9 +11,11 @@ import com.project.nic.model.Payment;
 import com.project.nic.model.PaymentRecord;
 import com.project.nic.model.RenewNic;
 import com.project.nic.model.User;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
@@ -22,6 +24,7 @@ import jakarta.validation.constraints.Size;
 import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public final class ApiDtos {
     private ApiDtos() {
@@ -457,21 +460,16 @@ public final class ApiDtos {
 
     public static class AiChatRequest {
         @NotBlank
-        @Size(min = 2, max = 1000)
+        @Size(max = 1000)
         public String message;
-        @Size(max = 50)
-        public String page;
+        @Size(max = 10)
+        public List<@NotNull @Valid AiChatTurn> history;
     }
 
-    public static class AiChatResponse {
-        public String reply;
-        public String provider;
-        public boolean aiPowered;
+    public record AiChatTurn(
+            @NotBlank @Pattern(regexp = "user|assistant") String role,
+            @NotBlank @Size(max = 4000) String text
+    ) {}
 
-        public AiChatResponse(String reply, String provider, boolean aiPowered) {
-            this.reply = reply;
-            this.provider = provider;
-            this.aiPowered = aiPowered;
-        }
-    }
+    public record AiChatResponse(String reply, String source) {}
 }

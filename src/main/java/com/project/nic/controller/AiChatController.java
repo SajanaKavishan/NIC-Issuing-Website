@@ -4,7 +4,6 @@ import com.project.nic.dto.ApiDtos.AiChatRequest;
 import com.project.nic.dto.ApiDtos.AiChatResponse;
 import com.project.nic.service.AiChatService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -20,8 +19,7 @@ public class AiChatController {
     }
 
     @PostMapping("/chat")
-    public ResponseEntity<AiChatResponse> chat(@Valid @RequestBody AiChatRequest request) {
-        AiChatService.ChatAnswer answer = aiChatService.reply(request.message, request.page);
-        return ResponseEntity.ok(new AiChatResponse(answer.reply(), answer.provider(), answer.aiPowered()));
+    public AiChatResponse chat(@Valid @RequestBody AiChatRequest request) {
+        return aiChatService.reply(request.message.strip(), request.history);
     }
 }

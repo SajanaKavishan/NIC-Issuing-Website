@@ -21,18 +21,27 @@
         const wrapper = document.createElement('div');
         wrapper.className = 'ai-chatbot';
         wrapper.innerHTML = `
-            <button class="ai-chatbot-toggle" type="button" aria-label="Open AI assistant">${iconMessage()}</button>
-            <section class="ai-chatbot-panel" aria-label="AI NIC assistant">
+            <button class="ai-chatbot-toggle" type="button" aria-label="NIC assistant"
+                    aria-expanded="false" aria-controls="nic-ai-chat-panel">${iconMessage()}</button>
+            <section class="ai-chatbot-panel" id="nic-ai-chat-panel" aria-labelledby="nic-ai-chat-title">
                 <header class="ai-chatbot-header">
                     <div>
-                        <div class="ai-chatbot-title">NIC AI Assistant</div>
-                        <div class="ai-chatbot-status">Ask about applications, documents, payments</div>
+                        <div class="ai-chatbot-title" id="nic-ai-chat-title">NIC AI Assistant</div>
+                        <div class="ai-chatbot-status" role="status"></div>
                     </div>
-                    <button class="ai-chatbot-close" type="button" aria-label="Close AI assistant">&times;</button>
+                    <button class="ai-chatbot-close" type="button" aria-label="Close NIC assistant">&times;</button>
                 </header>
-                <div class="ai-chatbot-messages"></div>
+                <div class="ai-chatbot-body">
+                    <div class="ai-chatbot-questions" role="group" aria-label="Quick questions">
+                        <button type="button">New NIC documents?</button>
+                        <button type="button">NIC renew karanna monawada one?</button>
+                        <button type="button">Lost NIC process</button>
+                    </div>
+                    <div class="ai-chatbot-messages" role="log" aria-label="Conversation"></div>
+                </div>
                 <form class="ai-chatbot-form">
-                    <input class="ai-chatbot-input" type="text" maxlength="1000" placeholder="Ask NIC help..." autocomplete="off">
+                    <input class="ai-chatbot-input" type="text" aria-label="Message" maxlength="1000"
+                           placeholder="Ask about your NIC" autocomplete="off">
                     <button class="ai-chatbot-send" type="submit" aria-label="Send message">${iconSend()}</button>
                 </form>
             </section>
@@ -42,54 +51,78 @@
 
         const toggle = wrapper.querySelector('.ai-chatbot-toggle');
         const close = wrapper.querySelector('.ai-chatbot-close');
+        const body = wrapper.querySelector('.ai-chatbot-body');
         const messages = wrapper.querySelector('.ai-chatbot-messages');
         const form = wrapper.querySelector('.ai-chatbot-form');
         const input = wrapper.querySelector('.ai-chatbot-input');
         const send = wrapper.querySelector('.ai-chatbot-send');
         const status = wrapper.querySelector('.ai-chatbot-status');
+        const questions = wrapper.querySelectorAll('.ai-chatbot-questions button');
+        let history = [];
 
-        messages.appendChild(createMessage('Ayubowan! NIC application, renewal, lost NIC, documents, photo rules, payment, or status gena ahanna.', 'bot'));
+        messages.appendChild(createMessage('Ayubowan! Ask in Sinhala, English, or Singlish. Keep NIC numbers and payment details out of chat.', 'bot'));
 
-        toggle.addEventListener('click', () => {
-            wrapper.classList.toggle('open');
-            if (wrapper.classList.contains('open')) input.focus();
-        });
+        function setOpen(open) {
+            wrapper.classList.toggle('open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+            (open ? input : toggle).focus();
+        }
 
-        close.addEventListener('click', () => wrapper.classList.remove('open'));
+        async function submitMessage(text) {
+            if (!text || send.disabled) return;
 
-        form.addEventListener('submit', async (event) => {
-            event.preventDefault();
-            const text = input.value.trim();
-            if (!text) return;
-
-            messages.appendChild(createMessage(text, 'user'));
+            const userMessage = createMessage(text, 'user');
+            messages.appendChild(userMessage);
             input.value = '';
             send.disabled = true;
+            questions.forEach(question => { question.disabled = true; });
             status.textContent = 'Thinking...';
-            messages.scrollTop = messages.scrollHeight;
+            body.scrollTop = body.scrollHeight;
 
             try {
                 const response = await fetch('/api/ai/chat', {
                     method: 'POST',
-                    headers: window.authHeaders ? window.authHeaders({ 'Content-Type': 'application/json' }) : { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ message: text, page: window.location.pathname.split('/').pop() || 'home.html' })
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: text, history })
                 });
-
-                if (!response.ok) {
+                const payload = await response.json();
+                const data = window.unwrapApiResponse?.(payload) ?? payload?.data ?? payload;
+                if (!response.ok || typeof data?.reply !== 'string' || !data.reply.trim()) {
                     throw new Error('Chat request failed');
                 }
 
-                const data = await response.json();
-                messages.appendChild(createMessage(data.reply || 'Sorry, mata dan answer ekak denna bari una.', 'bot'));
-                status.textContent = data.aiPowered ? 'Gemini powered' : 'Local NIC FAQ mode';
+                messages.appendChild(createMessage(data.reply, 'bot'));
+                history = [
+                    ...history,
+                    { role: 'user', text },
+                    { role: 'assistant', text: data.reply.slice(0, 4000) }
+                ].slice(-10);
+                status.textContent = data.source === 'fallback' ? 'NIC FAQ' : '';
             } catch (_) {
-                messages.appendChild(createMessage('Sorry, assistant service eka temporarily unavailable. Please try again.', 'bot'));
-                status.textContent = 'Offline';
+                userMessage.remove();
+                if (!input.value) input.value = text;
+                status.textContent = 'Message could not be sent. Try again.';
             } finally {
                 send.disabled = false;
-                input.focus();
-                messages.scrollTop = messages.scrollHeight;
+                questions.forEach(question => { question.disabled = false; });
+                body.scrollTop = body.scrollHeight;
             }
+        }
+
+        toggle.addEventListener('click', () => setOpen(!wrapper.classList.contains('open')));
+        close.addEventListener('click', () => setOpen(false));
+        wrapper.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape' && wrapper.classList.contains('open')) setOpen(false);
+        });
+        form.addEventListener('submit', (event) => {
+            event.preventDefault();
+            submitMessage(input.value.trim());
+        });
+        questions.forEach(question => {
+            question.addEventListener('click', () => {
+                input.focus();
+                submitMessage(question.textContent.trim());
+            });
         });
     }
 
