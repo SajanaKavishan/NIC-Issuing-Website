@@ -4,3 +4,5 @@ python-multipart
 pillow
 easyocr
 pypdfium2
+opencv-python-headless>=4.12,<5
+numpy

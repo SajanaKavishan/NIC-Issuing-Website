@@ -2,13 +2,8 @@ package com.project.nic.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.ContentDisposition;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
@@ -24,10 +19,7 @@ public class AiOcrService {
     @Autowired
     public AiOcrService(RestClient.Builder builder,
                         @Value("${ai.service.url:http://localhost:8000}") String serviceUrl) {
-        var factory = new SimpleClientHttpRequestFactory();
-        factory.setConnectTimeout(Duration.ofSeconds(2));
-        factory.setReadTimeout(Duration.ofSeconds(25));
-        this.client = builder.baseUrl(serviceUrl).requestFactory(factory).build();
+        this(AiServiceRequests.client(builder, serviceUrl, Duration.ofSeconds(25)));
     }
 
     AiOcrService(RestClient client) {
@@ -35,24 +27,11 @@ public class AiOcrService {
     }
 
     public Optional<OcrResult> extract(MultipartFile file) {
-        MediaType contentType = MediaType.parseMediaType(file.getContentType());
-        String extension = switch (contentType.getSubtype()) {
-            case "pdf" -> "pdf";
-            case "png" -> "png";
-            default -> "jpg";
-        };
-        var partHeaders = new HttpHeaders();
-        partHeaders.setContentType(contentType);
-        partHeaders.setContentDisposition(ContentDisposition.formData()
-                .name("file").filename("document." + extension).build());
-        var parts = new LinkedMultiValueMap<String, Object>();
-        parts.add("file", new HttpEntity<>(file.getResource(), partHeaders));
-
         try {
             OcrResult result = client.post()
                     .uri("/ocr/extract")
                     .contentType(MediaType.MULTIPART_FORM_DATA)
-                    .body(parts)
+                    .body(AiServiceRequests.upload(file, "document"))
                     .retrieve()
                     .body(OcrResult.class);
             return Optional.ofNullable(result);

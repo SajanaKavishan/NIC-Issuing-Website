@@ -7,6 +7,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const addressInput = document.getElementById('address');
     const birthCertificateInput = document.getElementById('birthCertificate');
     const policeReportInput = document.getElementById('policeReport');
+    window.initNicPhotoValidation(document.getElementById('photo'));
     const paymentBtn = document.getElementById('paymentBtn');
     const helpBtn = document.getElementById('helpBtn');
     const contactNumberInput = document.getElementById('contactNumber');

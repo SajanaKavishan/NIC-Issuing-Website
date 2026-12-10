@@ -1,0 +1,101 @@
+.photo-validation[hidden],
+.photo-validation [hidden] {
+    display: none;
+}
+
+.photo-validation {
+    margin-top: .7rem;
+    display: grid;
+    gap: .7rem;
+}
+
+.photo-preview {
+    display: block;
+    max-width: min(100%, 10rem);
+    max-height: 12rem;
+    width: auto;
+    height: auto;
+    border: 1px solid #42636e;
+    border-radius: .5rem;
+    background: #13242c;
+}
+
+.photo-checklist {
+    color: #e4f4f7;
+    background: #102531;
+    border: 1px solid #42636e;
+    border-radius: .65rem;
+    padding: .85rem 1rem;
+    font-size: .9rem;
+}
+
+.photo-checklist-header,
+.photo-checklist-items li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: .5rem;
+}
+
+.photo-checklist-header {
+    flex-wrap: wrap;
+}
+
+.photo-checklist-header h3,
+.photo-check-status {
+    margin: 0;
+}
+
+.photo-recheck {
+    padding: .4rem .65rem;
+    border: 1px solid #608f9d;
+    border-radius: .45rem;
+    background: #193645;
+    color: #ebfcff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.photo-recheck:disabled {
+    opacity: .65;
+    cursor: default;
+}
+
+.photo-recheck:focus-visible {
+    outline: 2px solid #8fdce5;
+    outline-offset: 2px;
+}
+
+.photo-checklist-items {
+    list-style: none;
+    margin: .6rem 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: .4rem 1rem;
+}
+
+.photo-badge {
+    padding: .15rem .45rem;
+    border-radius: .75rem;
+    background: #304751;
+    color: #ecf5f6;
+    font-size: .8rem;
+    text-align: center;
+}
+
+.photo-badge[data-state="pass"] {
+    background: #174b42;
+    color: #c2f8d6;
+}
+
+.photo-badge[data-state="fail"] {
+    background: #573a24;
+    color: #ffdfab;
+}
+
+.photo-check-issues {
+    margin: .45rem 0 0;
+    padding-left: 1.2rem;
+    color: #ffdfab;
+}

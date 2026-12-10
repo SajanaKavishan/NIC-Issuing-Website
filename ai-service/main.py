@@ -11,6 +11,7 @@ import pypdfium2 as pdfium
 from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import BaseModel
+from photo_validation import PhotoValidation, validate_photo_image
 
 MAX_BYTES = 5 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
@@ -44,7 +45,7 @@ MONTH_NAMES = "january february march april may june july august september octob
 WRITTEN_DATE = re.compile(
     r"\b(\d{1,2})(?:st|nd|rd|th)?[\s-]+([a-z]{3,9})[,\s-]+(\d{4})\b", re.IGNORECASE
 )
-app = FastAPI(title="NIC Document OCR")
+app = FastAPI(title="NIC Document OCR and Photo Validation")
 
 
 class Extraction(BaseModel):
@@ -81,12 +82,21 @@ def render_images(data, content_type):
                         yield bitmap.to_pil().convert("RGB")
         return
 
+    with open_image(data, content_type, MAX_SIDE) as image:
+        yield image
+
+
+def open_image(data, content_type, max_side, *, opaque_only=False):
     with Image.open(BytesIO(data)) as image:
         if image.format != IMAGE_FORMATS[content_type] or image.width * image.height > MAX_IMAGE_PIXELS:
             raise ValueError("Unsupported image format or dimensions")
-        oriented = ImageOps.exif_transpose(image)
-        oriented.thumbnail((MAX_SIDE, MAX_SIDE))
-        yield oriented.convert("RGB")
+        with ImageOps.exif_transpose(image) as oriented:
+            oriented.thumbnail((max_side, max_side))
+            if opaque_only:
+                with oriented.convert("RGBA") as rgba, Image.new("RGBA", rgba.size, "#555555") as background:
+                    with Image.alpha_composite(background, rgba) as flattened:
+                        return flattened.convert("RGB")
+            return oriented.convert("RGB")
 
 
 def recognize_lines(image, ocr):
@@ -212,3 +222,24 @@ def extract(response: Response, file: UploadFile = File(...)):
         **parse_fields(raw_text), rawText=raw_text,
         confidence=round(max(0.0, min(1.0, mean(scores))), 4) if scores else 0.0,
     )
+
+
+@app.post("/photo/validate", response_model=PhotoValidation)
+def validate_photo(response: Response, file: UploadFile = File(...)):
+    content_type = file.content_type
+    if content_type not in IMAGE_FORMATS:
+        raise HTTPException(415, "Upload a JPG or PNG photo.")
+    data = file.file.read(MAX_BYTES + 1)
+    if not data:
+        raise HTTPException(400, "Upload a photo to check.")
+    if len(data) > MAX_BYTES:
+        raise HTTPException(413, "The photo must be 5 MB or smaller.")
+
+    try:
+        image = open_image(data, content_type, 960, opaque_only=True)
+    except (Image.DecompressionBombError, OSError, ValueError):
+        raise HTTPException(422, "The photo could not be opened. Try a clear JPG or PNG.") from None
+    with image:
+        result = validate_photo_image(image)
+    response.headers["Cache-Control"] = "no-store"
+    return result

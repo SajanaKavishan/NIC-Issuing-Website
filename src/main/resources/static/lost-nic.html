@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="css/lost-nic.css">
     <link rel="stylesheet" href="css/nav.css">
     <link rel="stylesheet" href="css/ai-chatbot.css">
+    <link rel="stylesheet" href="css/photo-validation.css">
 </head>
 <body>
 <section class="form-section">
@@ -21,7 +22,7 @@
     <div class="form-inner">
         <div class="eyebrow fade-in">LOST NIC REPORT</div>
         <h1 class="display fade-in">Report Lost National Identity Card</h1>
-        <p class="sub fade-in">If you have lost your NIC, please file a police report first and then complete this form. All fields are required.</p>
+        <p class="sub fade-in">If you have lost your NIC, please file a police report first and then complete this form.</p>
 
         <!-- Need Help Button -->
         <div class="top-actions fade-in">
@@ -78,6 +79,11 @@
                     <input type="file" id="policeReport" name="policeReport" accept=".pdf" required>
                     <div class="file-info">Maximum file size: 5MB</div>
                 </div>
+                <div class="form-group full-width">
+                    <label for="photo">Passport or NIC photo (optional check)</label>
+                    <input type="file" id="photo" accept=".jpeg,.jpg,.png" aria-describedby="photoInfo">
+                    <div class="file-info" id="photoInfo">JPG or PNG up to 5 MB. This photo is used only for the checklist.</div>
+                </div>
             </div>
 
             <div class="form-buttons">
@@ -96,6 +102,7 @@
     </div>
 </section>
 
+<script src="js/photo-validation.js"></script>
 <script src="js/lost-nic.js"></script>
 <script src="js/auth-headers.js"></script>
 <script src="js/ai-chatbot.js" defer></script>

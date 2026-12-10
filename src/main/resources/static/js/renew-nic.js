@@ -73,22 +73,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-    // File validation for photo (JPEG or PNG only)
-    photoInput.addEventListener('change', function() {
-        const file = this.files[0];
-        if (file) {
-            const fileType = file.type;
-            if (fileType !== 'image/jpeg' && fileType !== 'image/png') {
-                this.setCustomValidity('Please upload a JPEG or PNG image only');
-                this.value = '';
-            } else if (file.size > 2 * 1024 * 1024) { // 2MB limit
-                this.setCustomValidity('File size must be less than 2MB');
-                this.value = '';
-            } else {
-                this.setCustomValidity('');
-            }
-        }
-    });
+    window.initNicPhotoValidation(photoInput);
 
     window.initNicOcr(form, document.getElementById('oldNicDocument'), {
         fullName: nameInput,
@@ -165,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Help button functionality
     helpBtn.addEventListener('click', function() {
         // Show help information specific to NIC renewal
-        alert('Need help with NIC renewal?\n\n1. Ensure you have your old NIC number ready\n2. Upload PDF format for birth certificate (max 5MB)\n3. Upload JPEG/PNG for photo (max 2MB)\n4. Select the appropriate reason for renewal\n5. If selecting "Other reason", please specify clearly\n6. You must be at least 15 years old to have an NIC\n\nFor further assistance, please contact our support team.');
+        alert('Need help with NIC renewal?\n\n1. Ensure you have your old NIC number ready\n2. Upload PDF format for birth certificate (max 5MB)\n3. Upload JPEG/PNG for photo (max 5MB)\n4. Select the appropriate reason for renewal\n5. If selecting "Other reason", please specify clearly\n6. You must be at least 15 years old to have an NIC\n\nFor further assistance, please contact our support team.');
     });
 
     // Scroll animation implementation
